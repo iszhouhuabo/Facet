@@ -1484,3 +1484,12 @@
 "Icon saved" = "图标已保存";
 "Change more icons if you like, then go back and tap “Refresh Home Screen” to apply them all with a single respring." = "可以继续改其它图标，全部改完后回上一页点「立即刷新主屏」一次性生效（只注销一次）。";
 "Set a light and/or dark icon, then tap Apply — it saves to this app without respringing. Change as many apps as you want, then refresh once from the list to reload them all. A backup is saved first; use Restore to revert." = "设置浅色和/或深色图标后点「应用图标」——只保存到这个 App，不注销。想改多少个 App 都行，改完在列表页刷新一次即可全部生效。会先自动备份，可用「还原」恢复。";
+
+/* App animation speed (RemoteCall) */
+"App Animation Speed" = "App 动画速度";
+"Enable" = "启用";
+"Open Animation Speed" = "打开动画速度";
+"Close Animation Speed" = "关闭动画速度";
+"Sync Home Screen & Wallpaper" = "同步主屏幕与壁纸";
+"Apply to SpringBoard" = "应用到 SpringBoard";
+"Fluidity-compatible live tuning of SBFluidSwitcherAnimationSettings. 1.00x is stock; lower values are slower and smoother, higher values are faster. The 31 response values are updated in short batches. Changes are in SpringBoard memory only and revert on respring/reboot. Each Apply divides the current live values by the change since the last Apply, so repeated applies stay absolute." = "兼容 Fluidity 的 SBFluidSwitcherAnimationSettings 实时调校。1.00x 为原厂速度；数值越小动画越慢越顺滑，越大越快。31 个 response 值分批更新。改动只存在于 SpringBoard 内存，注销或重启后还原。每次应用按与上次应用的差值缩放当前值，重复应用不会叠加。";

@@ -2,6 +2,7 @@
 #import "FacetRemoteCallActions.h"
 
 #import <dlfcn.h>
+#import <stdio.h>
 #import <string.h>
 
 static NSError *FacetRCActionError(NSString *message) {
@@ -804,4 +805,199 @@ BOOL FacetRCActionPageFlipReset(RCDuoRemoteContext *remote, NSError **error) {
     ok = FacetRCSetLayerKeyPathNumber(remote, layer,
                 "sublayerTransform.m34", "0", error) && ok;
     return ok;
+}
+
+// MARK: - App animation speed
+//
+// Adapted from Fluidity (RomashkaTea, GPL-3.0):
+// https://github.com/RomashkaTea/Fluidity
+// The 31 response key paths below are Fluidity's verified set: 9 open,
+// 18 close, and 4 home-screen/wallpaper sync values under
+// [SBAppSwitcherDomain rootSettings].animationSettings. Floats cannot ride
+// the integer-register remote call, so each live value is read as an
+// NSNumber through KVC, converted to NSDecimalNumber from its string form,
+// divided remotely, and written back through KVC.
+
+static double FacetRCClampAnimSpeed(double value) {
+    if (value != value || value <= 0.0) return 1.0;
+    if (value < 0.15) return 0.15;
+    if (value > 3.0) return 3.0;
+    return value;
+}
+
+static double FacetRCClampAnimDivisor(double value) {
+    if (value != value || value <= 0.0) return 1.0;
+    if (value < 0.05) return 0.05;
+    if (value > 20.0) return 20.0;
+    return value;
+}
+
+static uint64_t FacetRCDecimalFromDouble(RCDuoRemoteContext *remote,
+                                         uint64_t decimalClass,
+                                         double value, NSError **error) {
+    char text[64] = {0};
+    snprintf(text, sizeof(text), "%.17g", value);
+    uint64_t str = RCDuoRemoteCreateString(remote, text, error);
+    uint64_t decimal = 0;
+    if (!str ||
+        !FacetRCMsg(remote, decimalClass, "decimalNumberWithString:", str,
+                    0, 0, 0, &decimal, error))
+        return 0;
+    return decimal;
+}
+
+BOOL FacetRCActionAnimationSpeed(RCDuoRemoteContext *remote,
+                                 double openSpeed, double closeSpeed,
+                                 double previousOpenSpeed,
+                                 double previousCloseSpeed,
+                                 double previousHomeSpeed,
+                                 BOOL syncHome, NSError **error) {
+    static const char *const kOpenKeys[] = {
+        "homeGestureCenterRowZoomUpSettings",
+        "homeGestureEdgeRowZoomUpSettings",
+        "zoomUpSettings",
+        "genieFullScreenCenterRowZoomUpSettings",
+        "genieFullScreenEdgeRowZoomUpSettings",
+        "genieWindowedZoomUpSettings",
+        "centerZoomSettings",
+        "launchAppFromSwitcherSettings",
+        "iconFadeInSettings",
+    };
+    static const char *const kCloseKeys[] = {
+        "homeGestureBottomRowZoomDownLayoutSettings",
+        "homeGestureBottomRowZoomDownPositionSettings",
+        "homeGestureBottomRowZoomDownScaleSettings",
+        "homeGestureTopRowZoomDownLayoutSettings",
+        "homeGestureTopRowZoomDownPositionSettings",
+        "homeGestureTopRowZoomDownScaleSettings",
+        "homeGestureSmallWidgetZoomDownLayoutSettings",
+        "homeGestureSmallWidgetZoomDownPositionSettings",
+        "homeGestureSmallWidgetZoomDownScaleSettings",
+        "homeGestureMediumWidgetZoomDownLayoutSettings",
+        "homeGestureMediumWidgetZoomDownPositionSettings",
+        "homeGestureMediumWidgetZoomDownScaleSettings",
+        "homeGestureLargeWidgetZoomDownLayoutSettings",
+        "homeGestureLargeWidgetZoomDownPositionSettings",
+        "homeGestureLargeWidgetZoomDownScaleSettings",
+        "iconZoomDownSettings",
+        "switcherToHomeSettings",
+        "switcherZoomDownIconFadeOutSettings",
+    };
+    static const char *const kHomeSyncKeys[] = {
+        "homeScreenScaleSettings",
+        "homeScreenOpacitySettings",
+        "wallpaperScaleSettings",
+        "floatingDockIconFadeSettings",
+    };
+
+    openSpeed = FacetRCClampAnimSpeed(openSpeed);
+    closeSpeed = FacetRCClampAnimSpeed(closeSpeed);
+    previousOpenSpeed = FacetRCClampAnimSpeed(previousOpenSpeed);
+    previousCloseSpeed = FacetRCClampAnimSpeed(previousCloseSpeed);
+    previousHomeSpeed = FacetRCClampAnimSpeed(previousHomeSpeed);
+    double homeSpeed = (openSpeed + closeSpeed) * 0.5;
+
+    // Current response values may already include an earlier apply; divide
+    // by the delta so repeated applies stay absolute instead of compounding.
+    double divisors[3] = {
+        FacetRCClampAnimDivisor(openSpeed / previousOpenSpeed),
+        FacetRCClampAnimDivisor(closeSpeed / previousCloseSpeed),
+        FacetRCClampAnimDivisor(homeSpeed / previousHomeSpeed),
+    };
+
+    uint64_t domainClass = FacetRCClass(remote, "SBAppSwitcherDomain");
+    uint64_t decimalClass = FacetRCClass(remote, "NSDecimalNumber");
+    if (!domainClass || !decimalClass) {
+        if (error) *error = FacetRCActionError(
+            @"SpringBoard animation settings classes were unavailable");
+        return NO;
+    }
+    uint64_t rootSettings = 0;
+    if (!FacetRCMsg(remote, domainClass, "rootSettings", 0, 0, 0, 0,
+                    &rootSettings, error) || !rootSettings) {
+        if (error && !*error) *error = FacetRCActionError(
+            @"SBAppSwitcherDomain rootSettings was nil");
+        return NO;
+    }
+    uint64_t animKey = RCDuoRemoteCreateString(remote, "animationSettings",
+                                               error);
+    uint64_t animSettings = 0;
+    if (!animKey ||
+        !FacetRCMsg(remote, rootSettings, "valueForKey:", animKey, 0, 0, 0,
+                    &animSettings, error) || !animSettings) {
+        if (error && !*error) *error = FacetRCActionError(
+            @"SpringBoard animationSettings was nil");
+        return NO;
+    }
+
+    uint64_t speedDecimals[3] = {0};
+    for (int group = 0; group < 3; ++group) {
+        speedDecimals[group] = FacetRCDecimalFromDouble(
+            remote, decimalClass, divisors[group], error);
+        if (!speedDecimals[group]) {
+            if (error && !*error) *error = FacetRCActionError(
+                @"animation speed decimal creation failed");
+            return NO;
+        }
+    }
+
+    const char *const *groups[3] = {kOpenKeys, kCloseKeys, kHomeSyncKeys};
+    const size_t counts[3] = {
+        sizeof(kOpenKeys) / sizeof(kOpenKeys[0]),
+        sizeof(kCloseKeys) / sizeof(kCloseKeys[0]),
+        sizeof(kHomeSyncKeys) / sizeof(kHomeSyncKeys[0]),
+    };
+
+    unsigned applied = 0, skipped = 0;
+    for (int group = 0; group < 3; ++group) {
+        if (group == 2 && !syncHome) {
+            skipped += (unsigned)counts[group];
+            continue;
+        }
+        for (size_t index = 0; index < counts[group]; ++index) {
+            char keyPath[160] = {0};
+            snprintf(keyPath, sizeof(keyPath), "%s.response",
+                     groups[group][index]);
+            uint64_t keyObject = RCDuoRemoteCreateString(remote, keyPath,
+                                                         error);
+            if (!keyObject) return NO;
+            uint64_t original = 0;
+            if (!FacetRCMsg(remote, animSettings, "valueForKeyPath:",
+                            keyObject, 0, 0, 0, &original, error))
+                return NO;
+            if (!original) {
+                ++skipped;
+                continue;
+            }
+            uint64_t originalString = 0, originalDecimal = 0, divided = 0;
+            if (!FacetRCMsg(remote, original, "stringValue", 0, 0, 0, 0,
+                            &originalString, error) ||
+                !originalString ||
+                !FacetRCMsg(remote, decimalClass,
+                            "decimalNumberWithString:", originalString,
+                            0, 0, 0, &originalDecimal, error) ||
+                !originalDecimal ||
+                !FacetRCMsg(remote, originalDecimal,
+                            "decimalNumberByDividingBy:",
+                            speedDecimals[group], 0, 0, 0, &divided,
+                            error) ||
+                !divided ||
+                !FacetRCMsg(remote, animSettings, "setValue:forKeyPath:",
+                            divided, keyObject, 0, 0, NULL, error)) {
+                if (error && !*error) *error = FacetRCActionError(
+                    [NSString stringWithFormat:
+                        @"animation speed update failed for %s",
+                        groups[group][index]]);
+                return NO;
+            }
+            ++applied;
+        }
+    }
+
+    if (applied == 0) {
+        if (error) *error = FacetRCActionError(
+            @"no SpringBoard animation settings were updated");
+        return NO;
+    }
+    return YES;
 }

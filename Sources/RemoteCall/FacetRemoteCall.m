@@ -136,6 +136,17 @@ FOUNDATION_EXPORT BOOL FacetRemoteCallExecute(NSString *action,
                 if ([action isEqualToString:@"pageFlipReset"]) {
                     return FacetRCActionPageFlipReset(remote, operationError);
                 }
+                if ([action isEqualToString:@"animationSpeed"]) {
+                    return FacetRCActionAnimationSpeed(
+                        remote,
+                        [params[@"openSpeed"] doubleValue],
+                        [params[@"closeSpeed"] doubleValue],
+                        [params[@"previousOpenSpeed"] doubleValue],
+                        [params[@"previousCloseSpeed"] doubleValue],
+                        [params[@"previousHomeSpeed"] doubleValue],
+                        [params[@"syncHome"] boolValue],
+                        operationError);
+                }
                 if (operationError) {
                     *operationError = FacetRCError(8,
                         [NSString stringWithFormat:

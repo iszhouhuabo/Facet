@@ -22,4 +22,15 @@ BOOL FacetRCActionHomeScreenGrid(RCDuoRemoteContext *remote, int columns,
 BOOL FacetRCActionPageFlip(RCDuoRemoteContext *remote, NSError **error);
 BOOL FacetRCActionPageFlipReset(RCDuoRemoteContext *remote, NSError **error);
 
+// Divides SpringBoard's live SBFluidSwitcherAnimationSettings response values
+// by the delta between the requested speeds and the previously applied ones,
+// so repeated applies stay absolute. 1.0 is stock; lower is slower/smoother,
+// higher is faster. Memory-only; reverts on respring/reboot.
+BOOL FacetRCActionAnimationSpeed(RCDuoRemoteContext *remote,
+                                 double openSpeed, double closeSpeed,
+                                 double previousOpenSpeed,
+                                 double previousCloseSpeed,
+                                 double previousHomeSpeed,
+                                 BOOL syncHome, NSError **error);
+
 NS_ASSUME_NONNULL_END

@@ -15,6 +15,8 @@ Facet incorporates ideas, protocols, or code adapted from the following open-sou
   - Bundled dependencies: **libgrabkernel2** by Alfie CG (MIT), **partial** by dhinakg (MIT).
   - The vendored copy and its local changes are documented in [`Sources/Terminus/VENDORED.md`](Sources/Terminus/VENDORED.md).
 - **lara-f2 / Cyanide-Terminus** — material recipe editing conventions and SpringBoard RemoteCall action recipes adapted for use over the Terminus Duo session, **GPL-3.0**.
+- **Fluidity** — `RomashkaTea`, the app open/close animation-speed tuning method and the 31 `SBFluidSwitcherAnimationSettings` response key paths used by the RemoteCall `animationSpeed` action, licensed under **GPL-3.0**.
+  - https://github.com/RomashkaTea/Fluidity
 - **FilzaJailed27Terminus** — `34306` (Huy Nguyen), licensed under **GPL-3.0**. The in-process sandbox-extension-token escape and the direct `apfs_own` inode ownership primitive (uid/gid rewrite in kernel memory for writing root-owned files) used in `Sources/Core/FacetKRWFile.m`, and the iOS 26/27 kernelcache offset tables, are adapted from this project.
   - https://github.com/34306/FilzaJailed27Terminus
 

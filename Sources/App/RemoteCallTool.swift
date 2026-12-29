@@ -16,6 +16,18 @@ struct RemoteCallTool: View {
     @State private var gridColumns = 5
     @State private var gridRows = 6
     @State private var hudMode = -1
+    @State private var animEnabled = true
+    @State private var openSpeed = 1.0
+    @State private var closeSpeed = 1.0
+    @State private var syncHome = true
+    // Speeds from the last successful apply this boot. SpringBoard's live
+    // values already include them, so the native side divides by the delta
+    // and repeated applies stay absolute. The boot stamp invalidates them
+    // after a reboot, when SpringBoard's values revert to stock.
+    @AppStorage("animPreviousOpenSpeed") private var previousOpenSpeed = 1.0
+    @AppStorage("animPreviousCloseSpeed") private var previousCloseSpeed = 1.0
+    @AppStorage("animPreviousHomeSpeed") private var previousHomeSpeed = 1.0
+    @AppStorage("animPreviousBootStamp") private var previousBootStamp = 0.0
 
     private let hudModes: [(title: String, value: Int)] = [
         ("Off", -1), ("Basic", 0), ("Backdrops", 1), ("Particles", 2),
@@ -112,6 +124,50 @@ struct RemoteCallTool: View {
                 }
             } header: {
                 Text(L("Self Test"))
+            }
+
+            Section {
+                Toggle(L("Enable"), isOn: $animEnabled)
+                VStack(alignment: .leading, spacing: 4) {
+                    LabeledContent(L("Open Animation Speed"),
+                                   value: String(format: "%.2fx", openSpeed))
+                    Slider(value: $openSpeed, in: 0.15...3.0, step: 0.05)
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    LabeledContent(L("Close Animation Speed"),
+                                   value: String(format: "%.2fx", closeSpeed))
+                    Slider(value: $closeSpeed, in: 0.15...3.0, step: 0.05)
+                }
+                Toggle(L("Sync Home Screen & Wallpaper"), isOn: $syncHome)
+                Button {
+                    if previousBootStamp != Self.bootStamp {
+                        previousOpenSpeed = 1.0
+                        previousCloseSpeed = 1.0
+                        previousHomeSpeed = 1.0
+                    }
+                    perform("animationSpeed", [
+                        "openSpeed": openSpeed,
+                        "closeSpeed": closeSpeed,
+                        "previousOpenSpeed": previousOpenSpeed,
+                        "previousCloseSpeed": previousCloseSpeed,
+                        "previousHomeSpeed": previousHomeSpeed,
+                        "syncHome": syncHome,
+                    ], title: "App Animation Speed") { ok in
+                        if ok {
+                            previousOpenSpeed = openSpeed
+                            previousCloseSpeed = closeSpeed
+                            previousHomeSpeed = (openSpeed + closeSpeed) / 2
+                            previousBootStamp = Self.bootStamp
+                        }
+                    }
+                } label: {
+                    Label(L("Apply to SpringBoard"), systemImage: "gauge.with.dots.needle.67percent")
+                }
+                .disabled(running || !readyForRemoteCall || !animEnabled)
+            } header: {
+                Text(L("App Animation Speed"))
+            } footer: {
+                Text(L("Fluidity-compatible live tuning of SBFluidSwitcherAnimationSettings. 1.00x is stock; lower values are slower and smoother, higher values are faster. The 31 response values are updated in short batches. Changes are in SpringBoard memory only and revert on respring/reboot. Each Apply divides the current live values by the change since the last Apply, so repeated applies stay absolute."))
             }
 
             Section {
@@ -241,6 +297,15 @@ struct RemoteCallTool: View {
         }
     }
 
+    private static var bootStamp: Double {
+        var tv = timeval()
+        var size = MemoryLayout<timeval>.size
+        guard sysctlbyname("kern.boottime", &tv, &size, nil, 0) == 0 else {
+            return 0
+        }
+        return Double(tv.tv_sec)
+    }
+
     private func appendLog(_ line: String) {
         DispatchQueue.main.async {
             log.append(line)
@@ -271,7 +336,8 @@ struct RemoteCallTool: View {
         }
     }
 
-    private func perform(_ action: String, _ params: [String: Any], title: String) {
+    private func perform(_ action: String, _ params: [String: Any], title: String,
+                         completion: ((Bool) -> Void)? = nil) {
         guard !running, readyForRemoteCall else { return }
         running = true
         status = L(title) + "…"
@@ -286,6 +352,7 @@ struct RemoteCallTool: View {
                     String(format: L("%@ failed: %@"), L(title),
                            error?.localizedDescription ?? L("unknown error"))
                 self.appendLog(self.status)
+                completion?(ok)
             }
         }
     }
