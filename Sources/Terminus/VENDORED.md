@@ -38,6 +38,27 @@ a kernel-safe state between operations so a jetsam kill / socket close cannot
 walk app-page pointers. `pageAlias` and `scratchAddress` are retained in the
 carrier state for re-arming.
 
+`sources/krw/krw_ane_write.m` carries one legacy-S9 completion fix: between
+`053b9a1` and `ab98ffe`, subtype 9 + legacy plane geometry selects the native
+one-map `zero_s9_template`, whose ANE load completes successfully
+(`loaded=1`, handle nonzero, no error) instead of hitting the legacy pinned
+post-store reject. Accept that completion only when the template shape is the
+proven `numInputs=10 / numOutputs=1` (same shape as `zero_s6_template`) and
+`zeroMapCount=1`. The failure message now also prints inputs/outputs/exception
+for future diagnostics.
+
+Follow-up from the A18 Pro device panic (`AppleH16ANEInterface.populateBindIO`
+`brk #0x800` during `programLoadFromMachoFile`): a completed one-shot ANE
+primitive was left live until the delayed unload timer ran, so the next model
+program creation ran with that live malformed program state. `KRWContext` now
+acknowledges and synchronously drains the unload of completed results whenever
+the caller does not retain the result ticket (`zero64`, `write64_max`,
+`aneRead64`). H17 legacy also uses the transient-zero plan
+(`transientZeroWrite=YES`), matching the earlier H17 legacy profile capability
+set, so init skips the 1,056-field exact-scratch warmup and goes straight to
+the socket carrier. `write64_max` also accepts the H17 completed shape
+(`numInputs=7 / numOutputs=1`).
+
 Validation boundary:
 
 - Upstream Terminus `main-latest` Demo reached `READY` and its socket-only
