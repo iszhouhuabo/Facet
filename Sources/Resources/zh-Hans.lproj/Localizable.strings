@@ -1491,7 +1491,7 @@
 "Open Animation Speed" = "打开动画速度";
 "Close Animation Speed" = "关闭动画速度";
 "Sync Home Screen & Wallpaper" = "同步主屏幕与壁纸";
-"Auto re-apply after respring/reboot" = "注销/重启后自动重新应用";
+"Auto re-apply after reboot" = "重启后自动重新应用";
 "Apply to SpringBoard" = "应用到 SpringBoard";
 "Fluidity-compatible live tuning of SBFluidSwitcherAnimationSettings. 1.00x is stock; lower values are slower and smoother, higher values are faster. The 31 response values are updated in short batches. Changes are in SpringBoard memory only and revert on respring/reboot. Each Apply divides the current live values by the change since the last Apply, so repeated applies stay absolute." = "兼容 Fluidity 的 SBFluidSwitcherAnimationSettings 实时调校。1.00x 为原厂速度；数值越小动画越慢越顺滑，越大越快。31 个 response 值分批更新。改动只存在于 SpringBoard 内存，注销或重启后还原。每次应用按与上次应用的差值缩放当前值，重复应用不会叠加。";
 "Clipboard Access" = "剪切板访问权限";

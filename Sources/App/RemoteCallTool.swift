@@ -141,7 +141,7 @@ struct RemoteCallTool: View {
                     Slider(value: $closeSpeed, in: 0.15...3.0, step: 0.05)
                 }
                 Toggle(L("Sync Home Screen & Wallpaper"), isOn: $syncHome)
-                Toggle(L("Auto re-apply after respring/reboot"), isOn: $autoReapply)
+                Toggle(L("Auto re-apply after reboot"), isOn: $autoReapply)
                 Button {
                     if previousBootStamp != Self.bootStamp {
                         previousOpenSpeed = 1.0
@@ -172,7 +172,7 @@ struct RemoteCallTool: View {
             } header: {
                 Text(L("App Animation Speed"))
             } footer: {
-                Text(L("Fluidity-compatible live tuning of SBFluidSwitcherAnimationSettings. 1.00x is stock; lower values are slower and smoother, higher values are faster. The 31 response values are updated in short batches. Changes are in SpringBoard memory only and revert on respring/reboot; with auto re-apply on, Facet detects the restart on next launch and applies your saved speeds again. Each Apply divides the current live values by the change since the last Apply, so repeated applies stay absolute."))
+                Text(L("Fluidity-compatible live tuning of SBFluidSwitcherAnimationSettings. 1.00x is stock; lower values are slower and smoother, higher values are faster. The 31 response values are updated in short batches. Changes are in SpringBoard memory only and revert on respring/reboot; with auto re-apply on, Facet detects a reboot on next launch and applies your saved speeds again (after a respring, apply manually). Each Apply divides the current live values by the change since the last Apply, so repeated applies stay absolute."))
             }
 
             Section {

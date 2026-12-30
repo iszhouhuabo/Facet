@@ -93,6 +93,9 @@ enum AnimationSpeedAutoApply {
         let sync = defaults.object(forKey: desiredSyncKey) as? Bool ?? true
         DispatchQueue.global(qos: .userInitiated).async {
             defer { DispatchQueue.main.async { inFlight = false } }
+            // Let SpringBoard finish coming up after boot before the
+            // first remote call.
+            Thread.sleep(forTimeInterval: 2)
             withGate {
             var pid: pid_t = -1
             var error: NSError?
@@ -102,8 +105,14 @@ enum AnimationSpeedAutoApply {
             }
             let appliedPID = defaults.integer(forKey: appliedPIDKey)
             let appliedBoot = defaults.double(forKey: previousBootKey)
-            if appliedPID == Int(pid), appliedBoot == bootStamp {
-                return // Same SpringBoard as the last apply; still in effect.
+            if appliedBoot == bootStamp {
+                // Same boot: either the same SpringBoard (still in effect)
+                // or a respring. Auto-applying right after a respring has
+                // left the Duo worker quarantined on device (every later
+                // remote call then fails until reboot), so resprings are
+                // left to a manual Apply; only a fresh boot auto-applies.
+                _ = appliedPID
+                return
             }
             // SpringBoard restarted: live values are stock again.
             let ok = FacetRemoteCallExecute("animationSpeed", [
