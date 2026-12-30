@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #import "FacetRemoteCallActions.h"
 
-<<<<<<< HEAD
 #import <stdio.h>
-=======
 #import <dlfcn.h>
->>>>>>> upstream/main
 #import <string.h>
 
 static NSError *FacetRCActionError(NSString *message) {
