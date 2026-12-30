@@ -31,6 +31,18 @@ enum AnimationSpeedAutoApply {
     private static var cancellable: AnyCancellable?
     private static var inFlight = false
 
+    /// Serializes every RemoteCall session. Overlapping sessions (auto
+    /// re-apply on launch racing a manual Apply or a pid check) can leave
+    /// the kernel-side state unrestored, which then blocks all further
+    /// remote calls until reboot.
+    private static let gate = NSLock()
+
+    static func withGate<T>(_ body: () -> T) -> T {
+        gate.lock()
+        defer { gate.unlock() }
+        return body()
+    }
+
     static var bootStamp: Double {
         var tv = timeval()
         var size = MemoryLayout<timeval>.size
@@ -81,6 +93,7 @@ enum AnimationSpeedAutoApply {
         let sync = defaults.object(forKey: desiredSyncKey) as? Bool ?? true
         DispatchQueue.global(qos: .userInitiated).async {
             defer { DispatchQueue.main.async { inFlight = false } }
+            withGate {
             var pid: pid_t = -1
             var error: NSError?
             let logger: FacetRemoteLogBlock = { _ in }
@@ -108,6 +121,7 @@ enum AnimationSpeedAutoApply {
                 defaults.set(bootStamp, forKey: previousBootKey)
                 defaults.set(Int(pid), forKey: appliedPIDKey)
             }
+            }
         }
     }
 
@@ -119,11 +133,13 @@ enum AnimationSpeedAutoApply {
         defaults.set(close, forKey: desiredCloseKey)
         defaults.set(sync, forKey: desiredSyncKey)
         DispatchQueue.global(qos: .userInitiated).async {
+            withGate {
             var pid: pid_t = -1
             var error: NSError?
             let logger: FacetRemoteLogBlock = { _ in }
             if FacetRemoteCallGetPID(&pid, logger, &error), pid > 0 {
                 defaults.set(Int(pid), forKey: appliedPIDKey)
+            }
             }
         }
     }

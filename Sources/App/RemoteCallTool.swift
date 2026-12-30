@@ -327,7 +327,10 @@ struct RemoteCallTool: View {
             var pid: pid_t = -1
             var error: NSError?
             let logger: FacetRemoteLogBlock = { _ in }
-            guard FacetRemoteCallGetPID(&pid, logger, &error), pid > 0 else { return }
+            let gotPID = AnimationSpeedAutoApply.withGate {
+                FacetRemoteCallGetPID(&pid, logger, &error)
+            }
+            guard gotPID, pid > 0 else { return }
             let appliedPID = UserDefaults.standard.integer(
                 forKey: AnimationSpeedAutoApply.appliedPIDKey)
             if appliedPID != Int(pid) || previousBootStamp != Self.bootStamp {
@@ -365,7 +368,9 @@ struct RemoteCallTool: View {
             var pid: pid_t = -1
             var error: NSError?
             let logger: FacetRemoteLogBlock = { line in self.appendLog(line) }
-            let ok = FacetRemoteCallGetPID(&pid, logger, &error)
+            let ok = AnimationSpeedAutoApply.withGate {
+                FacetRemoteCallGetPID(&pid, logger, &error)
+            }
             DispatchQueue.main.async {
                 self.running = false
                 if ok {
@@ -388,7 +393,9 @@ struct RemoteCallTool: View {
         DispatchQueue.global(qos: .userInitiated).async {
             var error: NSError?
             let logger: FacetRemoteLogBlock = { line in self.appendLog(line) }
-            let ok = FacetRemoteCallExecute(action, params, logger, &error)
+            let ok = AnimationSpeedAutoApply.withGate {
+                FacetRemoteCallExecute(action, params, logger, &error)
+            }
             DispatchQueue.main.async {
                 self.running = false
                 self.status = ok ? String(format: L("%@ applied"), L(title)) :
