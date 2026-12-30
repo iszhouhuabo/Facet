@@ -28,6 +28,8 @@ struct FacetApp: App {
                 .onChange(of: scenePhase) { phase in
                     if phase == .background {
                         KRWAccessManager.shared.prepareForBackground()
+                    } else if phase == .active {
+                        AnimationSpeedAutoApply.checkOnLaunch()
                     }
                 }
                 .environmentObject(model)

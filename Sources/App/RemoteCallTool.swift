@@ -29,6 +29,7 @@ struct RemoteCallTool: View {
     @AppStorage("animPreviousCloseSpeed") private var previousCloseSpeed = 1.0
     @AppStorage("animPreviousHomeSpeed") private var previousHomeSpeed = 1.0
     @AppStorage("animPreviousBootStamp") private var previousBootStamp = 0.0
+    @AppStorage("animAutoReapply") private var autoReapply = true
 
     private let hudModes: [(title: String, value: Int)] = [
         ("Off", -1), ("Basic", 0), ("Backdrops", 1), ("Particles", 2),
@@ -140,6 +141,7 @@ struct RemoteCallTool: View {
                     Slider(value: $closeSpeed, in: 0.15...3.0, step: 0.05)
                 }
                 Toggle(L("Sync Home Screen & Wallpaper"), isOn: $syncHome)
+                Toggle(L("Auto re-apply after respring/reboot"), isOn: $autoReapply)
                 Button {
                     if previousBootStamp != Self.bootStamp {
                         previousOpenSpeed = 1.0
@@ -159,6 +161,8 @@ struct RemoteCallTool: View {
                             previousCloseSpeed = closeSpeed
                             previousHomeSpeed = (openSpeed + closeSpeed) / 2
                             previousBootStamp = Self.bootStamp
+                            AnimationSpeedAutoApply.recordManualApply(
+                                open: openSpeed, close: closeSpeed, sync: syncHome)
                         }
                     }
                 } label: {
@@ -168,7 +172,7 @@ struct RemoteCallTool: View {
             } header: {
                 Text(L("App Animation Speed"))
             } footer: {
-                Text(L("Fluidity-compatible live tuning of SBFluidSwitcherAnimationSettings. 1.00x is stock; lower values are slower and smoother, higher values are faster. The 31 response values are updated in short batches. Changes are in SpringBoard memory only and revert on respring/reboot. Each Apply divides the current live values by the change since the last Apply, so repeated applies stay absolute."))
+                Text(L("Fluidity-compatible live tuning of SBFluidSwitcherAnimationSettings. 1.00x is stock; lower values are slower and smoother, higher values are faster. The 31 response values are updated in short batches. Changes are in SpringBoard memory only and revert on respring/reboot; with auto re-apply on, Facet detects the restart on next launch and applies your saved speeds again. Each Apply divides the current live values by the change since the last Apply, so repeated applies stay absolute."))
             }
 
             Section {
@@ -298,6 +302,14 @@ struct RemoteCallTool: View {
         .navigationTitle(L("SpringBoard RemoteCall"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
+            let defaults = UserDefaults.standard
+            let savedOpen = defaults.double(forKey: AnimationSpeedAutoApply.desiredOpenKey)
+            let savedClose = defaults.double(forKey: AnimationSpeedAutoApply.desiredCloseKey)
+            if savedOpen > 0 { openSpeed = savedOpen }
+            if savedClose > 0 { closeSpeed = savedClose }
+            if let savedSync = defaults.object(forKey: AnimationSpeedAutoApply.desiredSyncKey) as? Bool {
+                syncHome = savedSync
+            }
             if terminus.canInitialize {
                 terminus.initialize()
             }
