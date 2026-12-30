@@ -313,6 +313,30 @@ struct RemoteCallTool: View {
             if terminus.canInitialize {
                 terminus.initialize()
             }
+            resetPreviousSpeedsIfSpringBoardRestarted()
+        }
+    }
+
+    /// If SpringBoard restarted since the last apply (respring, reboot, or
+    /// reinstall), its live values are stock again, so the remembered
+    /// previous speeds must reset to 1.00x or the next Apply divides by a
+    /// stale delta and appears to do nothing.
+    private func resetPreviousSpeedsIfSpringBoardRestarted() {
+        guard readyForRemoteCall else { return }
+        DispatchQueue.global(qos: .userInitiated).async {
+            var pid: pid_t = -1
+            var error: NSError?
+            let logger: FacetRemoteLogBlock = { _ in }
+            guard FacetRemoteCallGetPID(&pid, logger, &error), pid > 0 else { return }
+            let appliedPID = UserDefaults.standard.integer(
+                forKey: AnimationSpeedAutoApply.appliedPIDKey)
+            if appliedPID != Int(pid) || previousBootStamp != Self.bootStamp {
+                DispatchQueue.main.async {
+                    previousOpenSpeed = 1.0
+                    previousCloseSpeed = 1.0
+                    previousHomeSpeed = 1.0
+                }
+            }
         }
     }
 
