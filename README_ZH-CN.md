@@ -17,6 +17,8 @@
 
 适用于 iPhone 的系统自定义工具：钱包卡面、自定义应用图标、应用红点角标、状态栏覆盖、原生相机开关、系统调整、通话录音静音、快捷指令与控制中心小组件。支持 **iOS 26.0–27.4 beta** 以及**巨魔（TrollStore）设备**。由 [huamidev](https://github.com/huami1314) 开发。
 
+> **关于本仓库：** 这是 [huami1314/Facet](https://github.com/huami1314/Facet) 的个人 fork，在 SpringBoard 远程调用工具中增加了两个功能：App 打开/关闭**动画速度调节**（Fluidity 式实时调整 `SBFluidSwitcherAnimationSettings`，可同步主屏幕与壁纸）和**注销/重启后自动重新应用**（下次打开 Facet 时检测到 SpringBoard 已重启，自动恢复保存的速度）。仅在 **iPhone 18 Pro** 上尝试过没问题，其他机型未测试。其余内容均为上游原版。
+
 ## 功能
 
 | 分类 | 工具与选项 |

@@ -17,6 +17,8 @@
 
 An iOS customization utility for Wallet card artwork, custom app icons, app badges, status bar overrides, camera switches, system tweaks, call recording tones, Shortcuts, and Control Center widgets. Supports **iOS 26.0–27.4 beta** and **TrollStore** devices. Developed by [huamidev](https://github.com/huami1314).
 
+> **About this fork:** Personal fork of [huami1314/Facet](https://github.com/huami1314/Facet) with two additions in the SpringBoard RemoteCall tool: app open/close **animation-speed tuning** (Fluidity-style live tuning of `SBFluidSwitcherAnimationSettings`, with optional Home Screen & wallpaper sync) and **auto re-apply after respring/reboot** (Facet detects the SpringBoard restart on next launch and reapplies the saved speeds). Tested only on **iPhone 18 Pro**; other devices are untested. Everything else is upstream.
+
 ## Features
 
 | Category | Tools |
