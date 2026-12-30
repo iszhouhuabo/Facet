@@ -43,6 +43,14 @@ enum AnimationSpeedAutoApply {
         return body()
     }
 
+    /// Non-blocking variant for background checks: if a session is
+    /// already running (or stuck), skip instead of queueing behind it.
+    static func withGateIfFree<T>(_ body: () -> T) -> T? {
+        guard gate.try() else { return nil }
+        defer { gate.unlock() }
+        return body()
+    }
+
     static var bootStamp: Double {
         var tv = timeval()
         var size = MemoryLayout<timeval>.size
@@ -61,6 +69,13 @@ enum AnimationSpeedAutoApply {
         let close = defaults.double(forKey: desiredCloseKey)
         guard open > 0, close > 0 else { return }
         guard !inFlight else { return }
+        // Only a fresh boot needs re-applying. Same-boot launches must do
+        // nothing at all: initializing Terminus on every app open made
+        // the app hang, and auto-applying after a respring quarantined
+        // the Duo worker.
+        guard defaults.double(forKey: previousBootKey) != bootStamp else {
+            return
+        }
 
         let terminus = TerminusController.shared
         if terminus.phase == .ready, terminus.carrierName == "socket" {

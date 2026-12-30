@@ -327,10 +327,10 @@ struct RemoteCallTool: View {
             var pid: pid_t = -1
             var error: NSError?
             let logger: FacetRemoteLogBlock = { _ in }
-            let gotPID = AnimationSpeedAutoApply.withGate {
+            let gotPID = AnimationSpeedAutoApply.withGateIfFree {
                 FacetRemoteCallGetPID(&pid, logger, &error)
             }
-            guard gotPID, pid > 0 else { return }
+            guard gotPID == true, pid > 0 else { return }
             let appliedPID = UserDefaults.standard.integer(
                 forKey: AnimationSpeedAutoApply.appliedPIDKey)
             if appliedPID != Int(pid) || previousBootStamp != Self.bootStamp {
