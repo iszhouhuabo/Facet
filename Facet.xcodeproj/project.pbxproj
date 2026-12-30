@@ -111,6 +111,7 @@
 		937774D0634E5CE645A8CF54 /* WeTypeSkinStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFE1F5D5744865FF867EA450 /* WeTypeSkinStore.swift */; };
 		9696793BAC9507883270A541 /* BadgeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBC6DEDF41D7034576A47D41 /* BadgeStore.swift */; };
 		97B16515A05702CFB2E638F5 /* Hotd0g.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E22F74BC6AD00DF4280A611 /* Hotd0g.swift */; };
+		9EAB6DEF66DCC8C86C0C3C3D /* FacetClockFontEngine.m in Sources */ = {isa = PBXBuildFile; fileRef = 84CF80715E79DF6F87EDBF86 /* FacetClockFontEngine.m */; };
 		9F1A73A2B21BD0A307A1415C /* SettingsTransfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37FDB6C2B1EA1F7905093A7B /* SettingsTransfer.swift */; };
 		9F56522D7C34163E8CA2FAC6 /* Archive+ReadingDeprecated.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8326B6B0048679B88E211F58 /* Archive+ReadingDeprecated.swift */; };
 		A40C626999C8D9865ACA9F49 /* krw_bulk.m in Sources */ = {isa = PBXBuildFile; fileRef = 364912174B065A30467CA4A4 /* krw_bulk.m */; };
@@ -118,6 +119,7 @@
 		AFD4A92BC85BF1E4F412A0E9 /* StatusBarArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 316DF35F220A66DDD766E1FE /* StatusBarArchive.swift */; };
 		AFE01190261A73C02723E6C4 /* BackupsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46EAB6B5AE9ACBB39B983422 /* BackupsView.swift */; };
 		B035754224EF068B34300F9F /* Data+Serialization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 082E3B0FB6744D3F37A61DD6 /* Data+Serialization.swift */; };
+		B08297597321BBE1E3455755 /* ClockFontTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 889A94DE8B6CF96E4FFFDD3A /* ClockFontTool.swift */; };
 		B36376ED207EC32D6F1759BA /* Archive+Reading.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93746F5FFB312A2942D67010 /* Archive+Reading.swift */; };
 		B3C7900EF49E200C778E8772 /* ToolBackendBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 842B2B08A4B6111E1EBF907B /* ToolBackendBridge.swift */; };
 		B5CA81DF50DEE4A81639FD79 /* read_h13_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 292421FCF57EA93608D33540 /* read_h13_template.hwx */; };
@@ -158,6 +160,7 @@
 		F00F56280E15C1FECDBABED6 /* FacetWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D5F85CFBBD495F765805E1BF /* FacetWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F0BC83BF7EAE5DF4D06E7EDE /* PingFangUI-names.json in Resources */ = {isa = PBXBuildFile; fileRef = E26696B75CE6E04D8E3AA804 /* PingFangUI-names.json */; };
 		F0F08737691E7D1A83C92222 /* CarColorParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCEEF21533B6FDFE0AE17E6F /* CarColorParser.swift */; };
+		F0F4AB6335EDD87E6DD22778 /* FacetClockFont.swift in Sources */ = {isa = PBXBuildFile; fileRef = A97F31571608D1A9C81ABF6D /* FacetClockFont.swift */; };
 		F4B253B0E1F392BE017EE6C8 /* CardFaceApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1FAB3559AB916A55DA21977 /* CardFaceApp.swift */; };
 		F71ED444B635B2E5F2862A2E /* transport.m in Sources */ = {isa = PBXBuildFile; fileRef = 7E0E573E012D82DCB3D39FFB /* transport.m */; };
 		F7718699FEB150D4EE8C11A2 /* Entry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F2473DE139867D6384C23AB /* Entry.swift */; };
@@ -278,6 +281,7 @@
 		72EFA0CB6EE79B88BD0D90AC /* FacetCarIconWriter.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FacetCarIconWriter.m; sourceTree = "<group>"; };
 		7392D7331EA227E369610A9C /* IconImage.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = IconImage.h; sourceTree = "<group>"; };
 		73D28630E1D6DECD785C8F68 /* StatusBarTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarTool.swift; sourceTree = "<group>"; };
+		74774ADA450109D0D8CA578A /* FacetClockFontEngine.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FacetClockFontEngine.h; sourceTree = "<group>"; };
 		74D057257482A3097CB42855 /* Shims.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shims.swift; sourceTree = "<group>"; };
 		74DEF956E01DAC6728F07149 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		79DE5788BDFF1A1B5C49BB3E /* DesktopMaterialTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopMaterialTool.swift; sourceTree = "<group>"; };
@@ -298,11 +302,13 @@
 		842B2B08A4B6111E1EBF907B /* ToolBackendBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolBackendBridge.swift; sourceTree = "<group>"; };
 		84409D38BA3DD59C67A1A832 /* IconImage.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = IconImage.m; sourceTree = "<group>"; };
 		846D1BFDF43FD0E269020473 /* Archive+Writing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Archive+Writing.swift"; sourceTree = "<group>"; };
+		84CF80715E79DF6F87EDBF86 /* FacetClockFontEngine.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FacetClockFontEngine.m; sourceTree = "<group>"; };
 		85882C1A422962AF8084EAA6 /* AirBeepStopSilence.caf */ = {isa = PBXFileReference; path = AirBeepStopSilence.caf; sourceTree = "<group>"; };
 		8653524EF0457B69D76F8FD6 /* Archive+Helpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Archive+Helpers.swift"; sourceTree = "<group>"; };
 		86BCE04E85BAB7BC63C16938 /* partial_private.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = partial_private.h; sourceTree = "<group>"; };
 		878A2226A45B91FAC22DD92C /* LockScreenTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenTool.swift; sourceTree = "<group>"; };
 		880676EBC374BDC3F1233565 /* HomeOrganizerTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeOrganizerTool.swift; sourceTree = "<group>"; };
+		889A94DE8B6CF96E4FFFDD3A /* ClockFontTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockFontTool.swift; sourceTree = "<group>"; };
 		8AC828EF10D52AC211E3E3E9 /* AirBeepStartSilence.m4a */ = {isa = PBXFileReference; path = AirBeepStartSilence.m4a; sourceTree = "<group>"; };
 		8B406F68E4E4C7B115958AD0 /* FacetRemoteCall.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FacetRemoteCall.h; sourceTree = "<group>"; };
 		8B49EC73FD88084C2CC88A43 /* Entry+ZIP64.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Entry+ZIP64.swift"; sourceTree = "<group>"; };
@@ -324,6 +330,7 @@
 		A5D2B606B3EB3F38648F2920 /* kernel_layout.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = kernel_layout.h; sourceTree = "<group>"; };
 		A69627D369971FA5469586EA /* LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE.txt; sourceTree = "<group>"; };
 		A901B6C8D5B4A624211500AA /* StoredFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoredFile.swift; sourceTree = "<group>"; };
+		A97F31571608D1A9C81ABF6D /* FacetClockFont.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacetClockFont.swift; sourceTree = "<group>"; };
 		AA7B13505F2F47952CFA13D2 /* CardStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardStore.swift; sourceTree = "<group>"; };
 		AAC9D42E611FA97C31906A45 /* kaslr_slide.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = kaslr_slide.h; sourceTree = "<group>"; };
 		AB7F6D4A122BDB0D4EBD704B /* RootFileBrowserTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootFileBrowserTool.swift; sourceTree = "<group>"; };
@@ -405,6 +412,9 @@
 				26152F112E9E62BFD693393D /* FacetCarIcon.m */,
 				46A862EE7585444A021E3C02 /* FacetCarIconWriter.h */,
 				72EFA0CB6EE79B88BD0D90AC /* FacetCarIconWriter.m */,
+				A97F31571608D1A9C81ABF6D /* FacetClockFont.swift */,
+				74774ADA450109D0D8CA578A /* FacetClockFontEngine.h */,
+				84CF80715E79DF6F87EDBF86 /* FacetClockFontEngine.m */,
 				0DD87376C9BD61378998135F /* FacetKRWFile.h */,
 				9F5D52BCC69A764B8510B905 /* FacetKRWFile.m */,
 				4473755B2F6D4C882D138123 /* FacetRespring.h */,
@@ -545,6 +555,7 @@
 				F1FAB3559AB916A55DA21977 /* CardFaceApp.swift */,
 				5A1E68BB70F1564801BBF9CA /* CarIconTool.swift */,
 				7A8B7D05B3337E645FB59484 /* CarPlayWallpaperTool.swift */,
+				889A94DE8B6CF96E4FFFDD3A /* ClockFontTool.swift */,
 				79DE5788BDFF1A1B5C49BB3E /* DesktopMaterialTool.swift */,
 				0EAE9425FC10390CBDDA72A4 /* FacetLog.swift */,
 				13B4C5C856BEAD20911A8338 /* HiddenSpringBoardTool.swift */,
@@ -948,6 +959,7 @@
 				79BC23848E6C08F6CDB998C8 /* CardExtras.swift in Sources */,
 				F4B253B0E1F392BE017EE6C8 /* CardFaceApp.swift in Sources */,
 				0D224F802EA00510E5B62A29 /* CardStore.swift in Sources */,
+				B08297597321BBE1E3455755 /* ClockFontTool.swift in Sources */,
 				C4D2A71AFF11B5C1C8BE6CEB /* Data+Compression.swift in Sources */,
 				691616953F51A269B9A425DB /* Data+CompressionDeprecated.swift in Sources */,
 				B035754224EF068B34300F9F /* Data+Serialization.swift in Sources */,
@@ -959,6 +971,8 @@
 				DAB005CBC7CB759D4AB0CC93 /* Error+ZIP.swift in Sources */,
 				33566906B530C7B638E0DC4B /* FacetCarIcon.m in Sources */,
 				A71F5516F45BC29289C17F4A /* FacetCarIconWriter.m in Sources */,
+				F0F4AB6335EDD87E6DD22778 /* FacetClockFont.swift in Sources */,
+				9EAB6DEF66DCC8C86C0C3C3D /* FacetClockFontEngine.m in Sources */,
 				43978CBFB7A44F9D9F16A7A7 /* FacetKRWFile.m in Sources */,
 				FBCE17F9C8789A9E5C362F75 /* FacetLog.swift in Sources */,
 				5F5230BAC7B38F5E2B503B25 /* FacetRemoteCall.m in Sources */,
@@ -1168,7 +1182,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_BITCODE = NO;
@@ -1189,7 +1203,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				MARKETING_VERSION = 0.4.4;
+				MARKETING_VERSION = 0.4.5;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -1290,7 +1304,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_BITCODE = NO;
@@ -1305,7 +1319,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				MARKETING_VERSION = 0.4.4;
+				MARKETING_VERSION = 0.4.5;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

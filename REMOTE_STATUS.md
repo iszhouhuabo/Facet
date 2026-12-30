@@ -190,3 +190,51 @@
   `3254cc32ee17e9855afbb31fc6c0f79666be76bab2a82b3969f41db3917ee210`.
   No kernelcache is embedded (the app uses its normal kernelcache source /
   cache). Build: `** BUILD SUCCEEDED **`. Hardware validation pending.
+
+## H17 random panic fix (shared host_statistics cache residue)
+
+- Device report on iPhone17,1/24B156: repeated Terminus init, socket
+  selection, read/write probe and background closes all passed, but a later
+  kernel data abort occurred in a WeChat thread at
+  `ipc_kobject_server -> ... -> host_statistics64 -> memmove`, reading a
+  corrupted cached-data pointer `0x25c56` from the shared
+  `host_statistics64` cache slot (`bulkReadControlBase`, static
+  `0xfffffff00b754218`).
+- Root cause: H17 legacy was using the one-map `zero_s9_template`, whose load
+  completes `loaded=1` and can republish parser residue into the target after
+  returning. When that target is a shared `host_statistics64` cache pointer,
+  another process can observe the transient small value and panic.
+- Fix: subtype 9 now uses the two-map H18 zero carrier (`zeroMapCount=2`) for
+  both redirect and legacy geometry, matching the older H17 legacy profile and
+  the hardware-validated H17 redirect plan. Its zero load reaches the
+  synchronous pinned post-store reject, leaving no completed transient zero
+  program/residue. `transientZeroWrite=YES` remains enabled.
+- New clean test IPA (no embedded kernelcache):
+  `/Volumes/DATA/Facet-0.4.3-h17fix3.ipa` (also
+  `/Volumes/DATA/Facet/build/Facet-0.4.3-h17fix3.ipa`), SHA-256
+  `c12cbc9e61d63dfdcb3a9795b1723bd159d5d826a973eeead283ac430f465ea3`.
+  Build: `** BUILD SUCCEEDED **`. Hardware validation pending.
+
+## iPad13,8 / M1 24A446 panic fix (software kalloc tag on non-MTE 42-bit)
+
+- Device report: iPad13,8 (iPad Pro M1, T8103) on 27.0.1/24A446 panicked
+  deterministically in the `Facet` process at
+  `host_statistics64 -> memmove`, faulting on source pointer
+  `0xf8fffe111e1545d0` (canonical `0xfffffe111e1545d0` with tag nibble `8`).
+- The pointer was stored in the shared host_statistics64 cache slot
+  `bulkReadControlBase+0x18` (`0xfffffe003bc781e0`). Terminus's internal
+  socket setup read a tagged 42-bit kernel pointer, preserved the kalloc tag,
+  and passed it to `bulkReadAtAddress`, which wrote the tagged address into
+  the cache slot. On non-MTE M1 hardware the kernel's direct memmove cannot
+  dereference the tagged virtual address and panics.
+- Fix: added `KRWTargetHasHardwareMTE` and `KRWAddressForKernelAccess` in
+  `krw_util`. On 42-bit kernels without FEAT_MTE/FEAT_MTE2, strip the tag
+  nibble to the canonical address; on MTE hardware preserve it; leave 39-bit
+  addresses untouched. Applied to bulk read/observed writes, socket
+  read/write/store and socket/pageAlias setup, and ANE read/write/zero entry
+  points so internal socket-setup pointers are covered too.
+- New clean test IPA (no embedded kernelcache):
+  `/Volumes/DATA/Facet-0.4.3-ipadfix4.ipa` (also
+  `/Volumes/DATA/Facet/build/Facet-0.4.3-ipadfix4.ipa`), SHA-256
+  `2b29b94ec257ee388b794f4c38ad80b3eaf422b16575bf2e6c11789485b1677f`.
+  Build: `** BUILD SUCCEEDED **`. Hardware validation pending.
